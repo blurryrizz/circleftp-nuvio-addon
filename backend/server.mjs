@@ -21,7 +21,8 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method !== "GET") return send(res, 405, { error: "Method not allowed." });
 
-  const ip = req.socket.remoteAddress || "unknown";
+  const forwardedIp = req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"];
+  const ip = (Array.isArray(forwardedIp) ? forwardedIp[0] : String(forwardedIp || "").split(",")[0]).trim() || req.socket.remoteAddress || "unknown";
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter(time => now - time < WINDOW_MS);
   if (recent.length >= MAX_REQUESTS) return send(res, 429, { error: "Too many requests. Please wait a minute." });
@@ -41,7 +42,7 @@ const server = http.createServer(async (req, res) => {
       const payload = await response.json();
       const posts = Array.isArray(payload) ? payload : payload.posts || payload.data || [];
       const results = posts
-        .filter(post => post && post.type === "singleVideo" && /^\\d+$/.test(String(post.id)))
+        .filter(post => post && post.type === "singleVideo" && /^[0-9]+$/.test(String(post.id)))
         .map(post => ({
           id: String(post.id),
           title: post.title || post.name || "Untitled",
@@ -57,14 +58,17 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { results });
     }
 
-    const match = url.pathname.match(/^\\/api\\/movie\\/(\\d+)$/);
-    if (match) {
+    const moviePrefix = "/api/movie/";
+    const movieId = url.pathname.startsWith(moviePrefix) ? url.pathname.slice(moviePrefix.length) : "";
+    if (/^[0-9]+$/.test(movieId)) {
+      const id = movieId;
+
       const id = match[1];
       const response = await fetch(new URL(`/api/posts/${id}`, API_BASE), { headers: { accept: "application/json" }, signal: AbortSignal.timeout(15000) });
       if (!response.ok) return send(res, 502, { error: `CircleFTP returned HTTP ${response.status}.` });
       const post = await response.json();
       const raw = typeof post.content === "string" ? post.content : "";
-      const urls = raw.match(/https?:\\/\\/[^\\s"'<>]+/g) || [];
+      const urls = raw.match(/https?:[/][/][^ \t\r\n"\x27<>]+/g) || [];
       const streamUrl = urls.map(value => {
         try {
           const parsed = new URL(value.replace(/[),.;]+$/, ""));
