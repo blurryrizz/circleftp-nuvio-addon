@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0e">
+  <meta name="description" content="Browse your CircleFTP-accessible movie library.">
+  <title>Circle — Movies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Circle home"><span class="brand-mark">C</span><span>CIRCLE<span class="brand-muted">/</span></span></a>
+    <nav><a class="nav-active" href="#discover">Discover</a><a href="#results">Movies</a></nav>
+    <div class="top-actions"><span class="network-status"><i></i> BDIX library</span><button class="icon-button" id="searchFocus" aria-label="Focus search">⌕</button></div>
+  </header>
+
+  <main id="discover">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> YOUR LOCAL STREAMING INDEX</div>
+        <h1>Find your next<br><em>favorite film.</em></h1>
+        <p>Explore movies available through your CircleFTP connection. Search the library and open a title to play its original stream.</p>
+        <form id="searchForm" class="searchbar">
+          <span class="search-symbol">⌕</span>
+          <input id="searchInput" type="search" placeholder="Search movies, titles, years…" autocomplete="off" maxlength="100">
+          <button type="submit">Search <span>↗</span></button>
+        </form>
+        <div class="quick-search"><span>TRY</span><button data-query="Inception">Inception</button><button data-query="Interstellar">Interstellar</button><button data-query="The Dark Knight">The Dark Knight</button></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="poster poster-back"><span>THE</span><b>未知</b><small>A STORY UNFOLDS</small></div>
+        <div class="poster poster-front"><div class="poster-orbit"></div><span>THE CINEMA COLLECTION</span><b>BEYOND<br>THE FRAME</b><small>DISCOVER SOMETHING NEW</small></div>
+        <div class="art-caption"><span>01 / DISCOVER</span><span>THE NEXT FRAME IS YOURS</span></div>
+      </div>
+    </section>
+
+    <section class="results-section" id="results">
+      <div class="section-heading"><div><div class="eyebrow">THE COLLECTION</div><h2 id="sectionTitle">Search the library</h2></div><span id="resultCount" class="result-count">READY WHEN YOU ARE</span></div>
+      <div id="status" class="status-panel"><div class="status-icon">⌕</div><h3>What are you in the mood for?</h3><p>Search for a movie to explore matching titles from CircleFTP.</p></div>
+      <div id="movieGrid" class="movie-grid"></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="/"><span class="brand-mark">C</span><span>CIRCLE<span class="brand-muted">/</span></span></a><p>An independent browser for your CircleFTP-accessible library.</p><span>MEDIA IS SERVED BY ITS ORIGINAL HOST</span></footer>
+
+  <div class="modal hidden" id="movieModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close></div>
+    <section class="modal-card">
+      <button class="modal-close" data-close aria-label="Close">×</button>
+      <div class="player-wrap" id="playerWrap"><div class="player-placeholder"><span class="play-symbol">▶</span><p>Choose play to load the original stream</p></div></div>
+      <div class="modal-info"><div class="eyebrow">CIRCLEFTP TITLE</div><h2 id="modalTitle">Movie title</h2><div class="modal-meta" id="modalMeta"></div><p id="modalDescription"></p><div class="modal-actions"><button class="primary-button" id="playButton">▶ &nbsp; Play movie</button><a class="secondary-button hidden" id="openStream" target="_blank" rel="noopener">Open stream ↗</a></div><p class="player-note" id="playerNote">Playback depends on browser support for the source format and CircleFTP's HTTP availability.</p></div>
+    </section>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
