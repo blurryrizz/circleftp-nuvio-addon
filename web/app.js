@@ -12,6 +12,8 @@ const playerWrap = document.querySelector("#playerWrap");
 const playButton = document.querySelector("#playButton");
 const openStream = document.querySelector("#openStream");
 const playerNote = document.querySelector("#playerNote");
+const API_BASE = String(window.CIRCLE_API_BASE || "").replace(/\\/$/, "");
+const apiUrl = path => `${API_BASE}${path}`;
 let activeMovie = null;
 let activeStream = "";
 
@@ -30,7 +32,7 @@ async function searchMovies(query) {
   grid.innerHTML = "";
   showStatus("Searching the library", "Contacting the CircleFTP catalog…", "◌");
   try {
-    const response = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+    const response = await fetch(apiUrl(`/api/search?q=${encodeURIComponent(q)}`));
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "Search failed.");
     const results = payload.results || [];
@@ -48,7 +50,7 @@ async function searchMovies(query) {
     });
   } catch (error) {
     count.textContent = "CATALOG UNAVAILABLE";
-    showStatus("Could not reach CircleFTP", error.message + " If this is a Netlify deployment, its function may not have BDIX access.", "!");
+    showStatus("Could not reach CircleFTP", error.message + " Check that the BDIX backend is running and its HTTPS tunnel URL is configured.", "!");
   }
 }
 
@@ -81,7 +83,7 @@ async function playMovie() {
   playButton.disabled = true;
   playButton.textContent = "Loading…";
   try {
-    const response = await fetch(`/api/movie/${encodeURIComponent(activeMovie.id)}`);
+    const response = await fetch(apiUrl(`/api/movie/${encodeURIComponent(activeMovie.id)}`));
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || "Could not load movie.");
     activeStream = payload.streamUrl;
