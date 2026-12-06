@@ -4,7 +4,7 @@ const ALLOWED_MEDIA_HOSTS = new Set(["index.circleftp.net"]);
 export default async (request) => {
   if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
   const id = new URL(request.url).searchParams.get("id") || "";
-  if (!/^\\d+$/.test(id)) return json({ error: "A numeric movie ID is required." }, 400);
+  if (!/^\d+$/.test(id)) return json({ error: "A numeric movie ID is required." }, 400);
 
   try {
     const response = await fetch(new URL(`/api/posts/${id}`, API_BASE), {
@@ -14,7 +14,7 @@ export default async (request) => {
     if (!response.ok) return json({ error: `CircleFTP returned HTTP ${response.status}` }, 502);
     const post = await response.json();
     const raw = typeof post.content === "string" ? post.content : "";
-    const urls = raw.match(/https?:\\/\\/[^\\s"'<>]+/g) || [];
+    const urls = raw.match(/https?:\/\/[^\s"'<>]+/g) || [];
     const streamUrl = urls.map((value) => {
       try {
         const parsed = new URL(value.replace(/[),.;]+$/, ""));
