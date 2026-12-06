@@ -1,21 +1,51 @@
 # Circle — CircleFTP browser
 
-A Netlify-hosted discovery UI for CircleFTP-accessible media. The Netlify Functions call the CircleFTP API and return direct media URLs; the site does not proxy or store video files.
+Netlify hosts the static website. A small Node.js backend runs on a computer connected to a CircleFTP-enabled ISP and makes the HTTP API requests from that BDIX connection. The browser receives catalog data and direct media URLs; video files are never proxied through Netlify or the backend.
 
-## Deploy
+## 1. Deploy the website
 
-- Connect this repository to Netlify.
-- Set the production branch to `circleftp-web`.
-- Build command: leave blank.
-- Publish directory: `web`.
-- Functions directory: `netlify/functions` (already configured in `netlify.toml`).
+Connect this repository to Netlify and select branch `circleftp-web`.
+- Build command: leave blank
+- Publish directory: `web`
 
-## Important network limitation
+## 2. Start the BDIX backend on your Windows PC
 
-The functions call `http://new.circleftp.net:5000`. A Netlify-hosted function may not have BDIX routing or be able to reach this private/provider network. The first search on the deployed site is the connectivity test. If it returns the BDIX connectivity error, keep the frontend on Netlify and move only the small API functions to a BDIX-connected host.
+Requirements: Node.js 18 or newer, and an internet connection that can open CircleFTP.
 
-Video files are never proxied through Netlify. The browser receives the original `index.circleftp.net` URL. Browser playback is not guaranteed: some CircleFTP links are plain HTTP and some files are MKV, which browsers may not decode. Use a compatible external player where necessary.
+1. Download the repository ZIP from the `circleftp-web` branch and extract it.
+2. Double-click `backend/start.bat`.
+3. Keep the terminal window open.
+4. In another browser tab on the same PC, open `http://127.0.0.1:8787/api/search?q=Inception`. You should see JSON with movie results.
 
-## Local development
+The backend only exposes two read-only routes: `/api/search` and `/api/movie/:id`. It only contacts the fixed CircleFTP API and only returns stream URLs from `index.circleftp.net`.
 
-This is a static site plus Netlify Functions. Install Netlify CLI and run `netlify dev` from the repository root to test the function routes locally. Local function tests need a network that can access CircleFTP.
+## 3. Expose the backend securely with Cloudflare Tunnel
+
+Install `cloudflared` on the PC. For a quick test, open a second Command Prompt and run:
+
+```powershell
+cloudflared tunnel --url http://127.0.0.1:8787
+```
+
+Cloudflare will print a temporary public HTTPS URL ending in `.trycloudflare.com`. Keep this window open too. A quick-tunnel URL changes when restarted.
+
+For a stable public site, configure a named Cloudflare Tunnel on a domain you control and point its service to `http://127.0.0.1:8787`. Keep the tunnel hostname private to your own deployment configuration.
+
+## 4. Connect Netlify to the tunnel
+
+Edit `web/config.js` and set the HTTPS tunnel URL, without a trailing slash:
+
+```js
+window.CIRCLE_API_BASE = "https://your-tunnel-hostname.trycloudflare.com";
+```
+
+Commit and push that change to `circleftp-web`. Netlify will redeploy. Then search for Inception on the public site.
+
+## Network and playback notes
+
+- The backend PC must stay on, connected to a CircleFTP-enabled ISP, with both the backend and tunnel running.
+- Other users can browse the public Netlify site. Their browsers call the HTTPS tunnel; the backend reaches CircleFTP over the PC's BDIX connection.
+- Movie playback remains a direct connection from each visitor's browser/player to the original CircleFTP media host. Each visitor therefore needs CircleFTP access through their own ISP.
+- Browser playback can still fail for HTTP media URLs, MKV containers, unsupported codecs, or CircleFTP media-server restrictions. The Open stream fallback is retained.
+- CircleFTP currently returns UUID image filenames rather than absolute image URLs. Poster images need the correct CircleFTP image URL pattern before they can be displayed reliably.
+- This is a technical integration for content the user is authorized to access. Do not use it to bypass ISP or content-access restrictions.
