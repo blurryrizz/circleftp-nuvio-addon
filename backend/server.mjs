@@ -63,7 +63,6 @@ const server = http.createServer(async (req, res) => {
     if (/^[0-9]+$/.test(movieId)) {
       const id = movieId;
 
-      const id = match[1];
       const response = await fetch(new URL(`/api/posts/${id}`, API_BASE), { headers: { accept: "application/json" }, signal: AbortSignal.timeout(15000) });
       if (!response.ok) return send(res, 502, { error: `CircleFTP returned HTTP ${response.status}.` });
       const post = await response.json();
