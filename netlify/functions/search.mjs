@@ -18,7 +18,7 @@ export default async (request) => {
     const payload = await response.json();
     const posts = Array.isArray(payload) ? payload : payload.posts || payload.data || [];
     const results = posts
-      .filter((post) => post && post.type === "singleVideo" && /^\\d+$/.test(String(post.id)))
+      .filter((post) => post && post.type === "singleVideo" && /^\d+$/.test(String(post.id)))
       .map((post) => ({
         id: String(post.id),
         title: post.title || post.name || "Untitled",
